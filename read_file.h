@@ -1,30 +1,37 @@
+#ifndef READ_FILE_H
+#define READ_FILE_H
+
 #include <vector>
 #include <fstream>
 #include <sstream>
 #include <iostream>
 #include <cctype>
 #include "object.h"
-using namespace std;
 
-// CSV ADAPTER
 class CSVAdapter {
 public:
-    static vector<Person> load(const string& path) {
-        vector<Person> records;
-        ifstream file(path);
+    static std::vector<Person> load(const std::string& path) {
+        std::vector<Person> records;
+        std::ifstream file(path);
 
         if (!file.is_open()) {
-            cerr << "[CSVAdapter] Error: no se pudo abrir \"" << path << "\"\n";
+            std::cerr << "[CSVAdapter] Error: no se pudo abrir \"" << path << "\"\n";
             return records;
         }
 
-        string line;
-        getline(file, line);
-        if (!isHeader(line)) {
-            parseLine(line, records);
+        std::string line;
+
+        // Leer cabecera y descartarla
+        if (std::getline(file, line)) {
+            if (isHeader(line)) {
+                // Es cabecera, la descartamos y continuamos
+            } else {
+                // No era cabecera, procesar la linea
+                parseLine(line, records);
+            }
         }
 
-        while (getline(file, line)) {
+        while (std::getline(file, line)) {
             if (!line.empty()) {
                 parseLine(line, records);
             }
@@ -34,31 +41,34 @@ public:
     }
 
 private:
-    static bool isHeader(const string& line) {
-        string first;
-        istringstream ss(line);
-        getline(ss, first, ',');
+    static bool isHeader(const std::string& line) {
+        std::string first;
+        std::istringstream ss(line);
+        std::getline(ss, first, ',');
         for (char c : first) {
-            if (!isdigit(static_cast<unsigned char>(c))) return true;
+            if (!std::isdigit(static_cast<unsigned char>(c))) return true;
         }
         return false;
     }
 
-    static void parseLine(const string& line, vector<Person>& records) {
-        istringstream ss(line);
-        vector<string> fields;
-        string field;
+    static void parseLine(const std::string& line, std::vector<Person>& records) {
+        std::istringstream ss(line);
+        std::vector<std::string> fields;
+        std::string field;
 
-        while (getline(ss, field, ',')) {
+        while (std::getline(ss, field, ',')) {
             fields.push_back(field);
         }
 
-        if (fields.size() < 3) return;
+        if (fields.size() < 4) return;
 
         Person p;
         p.dni     = fields[0];
         p.name    = fields[1];
         p.surname = fields[2];
+        p.gender  = fields[3][0];  // Primer caracter: 'M' o 'F'
         records.push_back(p);
     }
 };
+
+#endif

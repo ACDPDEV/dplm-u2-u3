@@ -1,18 +1,15 @@
-#include <string>
-using namespace std;
-
-
 #ifndef OBJECT_H
 #define OBJECT_H
 
-// ESTRUCTURA DE DATOS
+#include <string>
+
 struct Person {
-    string dni;
-    string name;
-    string surname;
+    std::string dni;
+    std::string name;
+    std::string surname;
     char gender;
 
-    string asString() const {
+    std::string asString() const {
         return dni + " " + name + " " + surname + " " + gender;
     }
 };
